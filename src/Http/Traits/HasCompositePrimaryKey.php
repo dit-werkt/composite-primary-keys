@@ -246,30 +246,29 @@ trait HasCompositePrimaryKey
     }
 
     /**
-     * Run the increment or decrement method on the model.
+     * Set the keys for a select query.
      *
-     * @param string    $column
-     * @param float|int $amount
-     * @param array     $extra
-     * @param string    $method
+     * Used by refresh(), which would otherwise query the joined key name as if
+     * it were a single column. The persisted value wins over the in-memory one,
+     * so a model whose key was changed but not yet saved still finds its row.
      *
-     * @return int
+     * @param Builder $query
+     *
+     * @throws MissingPrimaryKeyValueException
+     *
+     * @return Builder
      */
-    protected function incrementOrDecrement($column, $amount, $extra, $method)
+    protected function setKeysForSelectQuery($query)
     {
-        $query = $this->newQuery();
-
-        if (!$this->exists) {
-            return $query->{$method}($column, $amount, $extra);
-        }
-
-        $this->incrementOrDecrementAttributeValue($column, $amount, $extra, $method);
-
         foreach ($this->getRawKeyName() as $key) {
-            $query->where($key, $this->getOriginal($key));
+            if (!isset($this->original[$key]) && !isset($this->{$key})) {
+                throw new MissingPrimaryKeyValueException($key, 'Missing value for key '.$key);
+            }
+
+            $query->where($key, '=', $this->original[$key] ?? $this->getAttributeFromArray($key));
         }
 
-        return $query->{$method}($column, $amount, $extra);
+        return $query;
     }
 
     /**
