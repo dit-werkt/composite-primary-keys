@@ -19,9 +19,15 @@ class CompositeBelongsToMany extends BelongsToMany
 
     private function normalizeIds($ids)
     {
-        return $this->getQuery()->getModel()->hexBinaryColumns() ? (is_array($ids) ? array_map(function ($id) {
+        $model = $this->getQuery()->getModel();
+
+        if (!method_exists($model, 'hexBinaryColumns') || !$model->hexBinaryColumns()) {
+            return $ids;
+        }
+
+        return is_array($ids) ? array_map(function ($id) {
             return $this->normalizeValue($id);
-        }, $ids) : $this->normalizeValue($ids)) : $ids;
+        }, $ids) : $this->normalizeValue($ids);
     }
 
     /**
@@ -69,7 +75,7 @@ class CompositeBelongsToMany extends BelongsToMany
      *
      * @return \Illuminate\Database\Query\Builder
      */
-    protected function newPivotQuery()
+    public function newPivotQuery()
     {
         $query = $this->newPivotStatement();
 
@@ -81,8 +87,12 @@ class CompositeBelongsToMany extends BelongsToMany
             call_user_func_array([$query, 'whereIn'], $arguments);
         }
 
+        foreach ($this->pivotWhereNulls as $arguments) {
+            call_user_func_array([$query, 'whereNull'], $arguments);
+        }
+
         return $this->executeWithinOptionalBinaryTransformation(function () use ($query) {
-            return $query->where($this->foreignPivotKey, $this->parent->{$this->parentKey});
+            return $query->where($this->getQualifiedForeignPivotKeyName(), $this->parent->{$this->parentKey});
         }, $this->parent);
     }
 
