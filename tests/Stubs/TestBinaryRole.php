@@ -32,4 +32,16 @@ class TestBinaryRole extends Model
     {
         return $this->hasMany(TestBinaryUserHex::class, 'binary_role_id', 'role_id');
     }
+
+    public function permissions()
+    {
+        return $this->belongsToMany(
+            TestPermission::class,
+            'binary_role_permissions',
+            'role_id',
+            'permission_id',
+            'role_id',
+            'permission_id'
+        )->withPivot('revoked_at');
+    }
 }
