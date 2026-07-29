@@ -1,6 +1,6 @@
 services:
   php:
-    image: harbor.osso.io/ditwerkt/php_basis:8.4-multi-platform-env-injection-fix
+    image: harbor.osso.io/ditwerkt/php_basis:8.5-multi-platform-env-injection-fix
     working_dir: /var/www/html
     volumes:
       - ./:/var/www/html
