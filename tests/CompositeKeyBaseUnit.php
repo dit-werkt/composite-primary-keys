@@ -7,12 +7,12 @@ use Exception;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\TestCase;
-use TestBinaryRoleSeeder;
-use TestBinaryUserSeeder;
-use TestOrganizationSeeder;
-use TestRoleSeeder;
-use TestUserNonCompositeSeeder;
-use TestUserSeeder;
+use Database\Seeders\TestBinaryRoleSeeder;
+use Database\Seeders\TestBinaryUserSeeder;
+use Database\Seeders\TestOrganizationSeeder;
+use Database\Seeders\TestRoleSeeder;
+use Database\Seeders\TestUserNonCompositeSeeder;
+use Database\Seeders\TestUserSeeder;
 
 class CompositeKeyBaseUnit extends TestCase
 {
@@ -21,7 +21,7 @@ class CompositeKeyBaseUnit extends TestCase
      *
      * @throws Exception
      */
-    protected function setUp()
+    protected function setUp() : void
     {
         parent::setUp();
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
